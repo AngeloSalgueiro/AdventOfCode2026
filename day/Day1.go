@@ -1,10 +1,9 @@
 package day
 
 import (
+	"AdventOfCode2026/utils"
 	"bufio"
 	"fmt"
-	"net/http"
-	"os"
 	"strconv"
 )
 
@@ -16,9 +15,9 @@ func Day1() {
 }
 
 type Entry struct {
-		Key   int
-		Value int
-	}
+	Key   int
+	Value int
+}
 
 func Part1(data []int) {
 	data_map := map[int]int{}
@@ -46,7 +45,7 @@ func Part1(data []int) {
 		}
 	}
 
-	fmt.Println("part 1 answer :", top[0].Key * top[1].Key * top[2].Key)
+	fmt.Println("part 1 answer :", top[0].Key*top[1].Key*top[2].Key)
 }
 
 func Part2(data []int) {
@@ -75,28 +74,16 @@ func Part2(data []int) {
 		}
 	}
 
-	fmt.Println("part 2 answer :", bot[0].Key * bot[1].Key * bot[2].Key)
+	fmt.Println("part 2 answer :", bot[0].Key*bot[1].Key*bot[2].Key)
 }
 
 func Day1Fetcher() []int {
 	url := "https://adventofcode.com/2026/day/1/input"
+	resp, err := utils.DataFetcher(url)
 
-	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
+		defer resp.Body.Close()
 		panic(err)
-	}
-
-	session := os.Getenv("AOC_SESSION")
-	req.AddCookie(&http.Cookie{Name: "session", Value: session})
-
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		panic(err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		panic(fmt.Sprintf("unexpected status: %s", resp.Status))
 	}
 
 	var data []int

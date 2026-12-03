@@ -10,8 +10,8 @@ import (
 func Day1() {
 	data := Day1Fetcher()
 
-	Part1(data)
-	Part2(data)
+	Part1Day1(data)
+	Part2Day1(data)
 }
 
 type Entry struct {
@@ -19,7 +19,7 @@ type Entry struct {
 	Value int
 }
 
-func Part1(data []int) {
+func Part1Day1(data []int) {
 	data_map := map[int]int{}
 
 	for _, i := range data {
@@ -48,7 +48,7 @@ func Part1(data []int) {
 	fmt.Println("part 1 answer :", top[0].Key*top[1].Key*top[2].Key)
 }
 
-func Part2(data []int) {
+func Part2Day1(data []int) {
 	data_map := map[int]int{}
 
 	for _, i := range data {

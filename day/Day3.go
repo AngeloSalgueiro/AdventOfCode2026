@@ -72,16 +72,6 @@ func Day3Fetcher() [][]string {
 
 	scanner := bufio.NewScanner(resp.Body)
 
-	// 	input :=
-	// 		`#.###
-	// .##.#
-	// ##.##
-	// .#.#.
-	// .##.#
-	// `
-	//
-	// 	scanner := bufio.NewScanner(strings.NewReader(input))
-
 	for scanner.Scan() {
 		line := scanner.Text()
 

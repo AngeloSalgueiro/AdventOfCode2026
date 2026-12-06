@@ -9,62 +9,65 @@ import (
 func Day4() {
 	data := Day4Fetcher()
 	Part1Day4(data)
+	Part2Day4(data)
 }
 
 func Part1Day4(data []string) {
 	seqCount := 0
 
-dataRead:
 	for _, seq := range data {
-		letterMap := map[rune][]int{}
-		// seqLen := len(seq)
-		for i, char := range seq {
-			letterMap[char] = append(letterMap[char], i)
+
+		resolved := false
+
+	dataRead:
+		for i := 1; !resolved; i++ {
+			seqMap := map[int]rune{}
+			for ind, char := range seq {
+				if char != rune('?') {
+					if seqMap[ind%i] == 0 || seqMap[ind%i] == char {
+						seqMap[ind%i] = char
+					} else {
+						continue dataRead
+					}
+				}
+			}
+
+			seqCount += i
+			resolved = true
 		}
-
-		if len(letterMap) <= 1 {
-			fmt.Println(letterMap)
-			seqCount++
-			continue dataRead
-		}
-
-		if len(letterMap) == 2 {
-			// for key, value := range letterMap {
-			// 	modulo := value[0]%2 == 0
-
-			// 	if SameModulo(){
-					
-			// 	}
-			// }
-
-			continue dataRead
-		}
-
-		// fmt.Println(letterMap)
 	}
 
 	fmt.Println(seqCount)
 }
 
-func InvModulo(modulo int) int {
-	if modulo == 0 {
-		return 1
-	}
-	return 0
-}
-
-func SameModulo(list []int, modulo int) bool {
-	for _, v := range list {
-		if v%2 != modulo {
-			return false
-		}
-	}
-
-	return true
-}
-
 func Part2Day4(data []string) {
+	giantBarcode := ""
+	seqCount := 0
 
+	for _, seq := range data {
+		giantBarcode += seq
+	}
+
+	resolved := false
+
+dataRead:
+	for i := 1; !resolved; i++ {
+		seqMap := map[int]rune{}
+		for ind, char := range giantBarcode {
+			if char != rune('?') {
+				if seqMap[ind%i] == 0 || seqMap[ind%i] == char {
+					seqMap[ind%i] = char
+				} else {
+					continue dataRead
+				}
+			}
+		}
+
+		seqCount += i
+		resolved = true
+	}
+
+	fmt.Println(seqCount)
 }
 
 func Day4Fetcher() []string {

@@ -61,8 +61,6 @@ func Part2Day5(data []string) {
 			}
 			allValues[num]++
 
-			// fmt.Println(allValues)
-
 		}
 	}
 

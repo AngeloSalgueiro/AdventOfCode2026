@@ -6,44 +6,64 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
 func Day6() {
 	data := Day6Fetcher()
 
-
-	
 	Part1Day6(data)
 	// Part2Day6(data)
 }
 
 type Light struct {
-	num int
-	// 0 top 1 right 2 bot 3 left
-	connLights [4]*Light
+	num        int
+	connLights []*Light
+}
+
+func (l Light) String() string {
+	var b strings.Builder
+	b.WriteString(strconv.Itoa(l.num))
+	b.WriteString(" [")
+
+	for i, sl := range l.connLights {
+		if sl == nil {
+			continue
+		}
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(strconv.Itoa(sl.num))
+	}
+
+	b.WriteString("]")
+	return b.String()
 }
 
 func Part1Day6(data []string) {
-	lightMap := map[int]Light{}
-
+	lightMap := map[int]*Light{}
 	numRe := regexp.MustCompile(`\d+`)
+
+	getLight := func(id int) *Light {
+		if light, ok := lightMap[id]; ok {
+			return light
+		}
+		light := &Light{id, []*Light{}}
+		lightMap[id] = light
+		return light
+	}
 
 	for _, str := range data {
 		match := numRe.FindAllString(str, -1)
+		if len(match) == 0 {
+			continue
+		}
 
 		src, err := strconv.Atoi(match[0])
 		if err != nil {
 			panic(err)
 		}
-
-		var srcLight Light
-		value, ok := lightMap[src]
-
-		if ok {
-			srcLight = value
-		} else {
-			srcLight = Light{src, [4]*Light{}}
-		}
+		srcLight := getLight(src)
 
 		for _, m := range match[1:] {
 			mi, err := strconv.Atoi(m)
@@ -51,62 +71,104 @@ func Part1Day6(data []string) {
 				panic(err)
 			}
 
-			for index, light := range srcLight.connLights {
-				if light == nil {
-					var subLight Light
-					value, ok := lightMap[mi]
+			subLight := getLight(mi)
+			subLight.connLights = append(subLight.connLights, srcLight)
+			srcLight.connLights = append(srcLight.connLights, subLight)
+		}
+	}
 
-					if ok {
-						subLight = value
-					} else {
-						subLight = Light{mi, [4]*Light{}}
+	borders := []Light{}
+
+	for _, val := range lightMap {
+		if len(val.connLights) == 2 {
+			borders = append(borders, *val)
+		}
+	}
+
+	chosenBorder := borders[0]
+	sideLights := []Light{}
+
+	for _, light := range chosenBorder.connLights {
+		if len(light.connLights) == 3 {
+			sideLights = append(sideLights, chosenBorder)
+			chosenBorder = *light
+			break
+		}
+	}
+
+	for len(chosenBorder.connLights) != 2 {
+		for _, light := range chosenBorder.connLights {
+
+			if len(light.connLights) == 2 && light.num != sideLights[len(sideLights)-1].num {
+				sideLights = append(sideLights, chosenBorder)
+				chosenBorder = *light
+				break
+
+			}
+
+			if len(light.connLights) == 3 && light.num != sideLights[len(sideLights)-1].num {
+				sideLights = append(sideLights, chosenBorder)
+				chosenBorder = *light
+				break
+			}
+		}
+	}
+
+	sideLights = append(sideLights, chosenBorder)
+
+	nextToLights := [2]Light{sideLights[19], sideLights[21]}
+	middleLight := sideLights[20]
+	previousLight := sideLights[20]
+
+	for i := 0; i < (len(sideLights)-1)/2; i++ {
+		temp := GetTopLight(middleLight, nextToLights, previousLight)
+
+		nextToLights[0] = temp[1]
+		nextToLights[1] = temp[2]
+		previousLight = middleLight
+		middleLight = temp[0]
+	}
+
+	fmt.Println(middleLight.num)
+}
+
+func GetTopLight(middleLight Light, nearLights [2]Light, previousLight Light) [3]Light {
+	contains := func(light *Light, lightList []Light) bool {
+		for _, l := range lightList {
+			if light.num == l.num {
+				return true
+			}
+		}
+		return false
+	}
+
+	getSideTopLight := func(light *Light, sideLight Light) Light {
+		for _, sl := range sideLight.connLights {
+			if sl.num != middleLight.num {
+				for _, l := range sl.connLights {
+					if light.num == l.num {
+						return *sl
 					}
-
-					if subLight.connLights[(index+2)%4] != nil {
-						continue
-					}
-
-					subLight.connLights[(index+2)%4] = &srcLight
-					srcLight.connLights[index] = &subLight
-					lightMap[mi] = subLight
-					break
 				}
-
 			}
 		}
 
-		lightMap[src] = srcLight
+		panic("dsfd")
 	}
 
-	fmt.Println(len(lightMap))
+	for _, light := range middleLight.connLights {
+		if light.num != previousLight.num && !contains(light, nearLights[:]) {
 
-	// longuestWidth := 0
-	// var lightWLong Light
+			return [3]Light{*light, getSideTopLight(light, nearLights[0]), getSideTopLight(light, nearLights[1])}
+		}
+	}
 
-	// for _, light := range lightMap {
-	// 	currentLight := light
-
-	// 	i := 0
-	// 	for currentLight.connLights[1] != nil {
-	// 		currentLight = *currentLight.connLights[1]
-	// 		i++
-	// 	}
-
-	// 	if longuestWidth < i {
-	// 		longuestWidth = i
-	// 		lightWLong = light
-	// 	}
-	// }
-
-	// fmt.Println(longuestWidth, lightWLong)
-
-	// requestedLight := lightWLong
-	// for i := 0; i < longuestWidth/2; i++ {
-	// 	requestedLight = *requestedLight.connLights[1]
-	// }
-
-	// fmt.Println(requestedLight)
+	panic("dsdsf")
 }
+
+// func RecursivePath(start Light, end Light, lights map[int]Light) {
+//
+// }
 
 func Part2Day6(data []string) {
 }

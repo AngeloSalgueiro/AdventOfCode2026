@@ -17,5 +17,6 @@ func main() {
 	// day.Day3()
 	// day.Day4()
 	// day.Day5()
-	day.Day6()
+	// day.Day6()
+	day.Day7()
 }
